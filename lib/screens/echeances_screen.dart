@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../models/course.dart';
 import '../models/repository.dart';
 import '../models/task.dart';
+import 'detail_screen.dart';
 
 class EcheancesScreen extends StatefulWidget {
   const EcheancesScreen({super.key});
@@ -11,41 +13,64 @@ class EcheancesScreen extends StatefulWidget {
 }
 
 class _EcheancesScreenState extends State<EcheancesScreen> {
-  late final Future<List<Task>> _tasks;
+  List<Task> _tasks = [];
+  Map<String, String> _courseNames = {};
+  bool _loading = true;
   int _index = 0;
 
   @override
   void initState() {
     super.initState();
-    _tasks = CampusRepository().loadTasks();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final repo = CampusRepository();
+    final results = await Future.wait([repo.loadTasks(), repo.loadCourses()]);
+    final tasks = results[0] as List<Task>;
+    final courses = results[1] as List<Course>;
+    if (!mounted) return;
+    setState(() {
+      _tasks = tasks;
+      _courseNames = {for (final c in courses) c.id: c.name};
+      _loading = false;
+    });
+  }
+
+  Future<void> _openDetail(int i) async {
+    final task = _tasks[i];
+    final updated = await Navigator.of(context).push<Task>(
+      MaterialPageRoute(
+        builder: (_) => DetailScreen(
+          task: task,
+          courseName: _courseNames[task.courseId] ?? 'Cours inconnu',
+        ),
+      ),
+    );
+    if (updated != null && mounted) {
+      setState(() => _tasks[i] = updated);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Échéances')),
-      body: FutureBuilder<List<Task>>(
-        future: _tasks,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return Center(child: Text('Erreur : ${snapshot.error}'));
-          }
-          final tasks = snapshot.data!;
-          return ListView.builder(
-            itemCount: tasks.length,
-            itemBuilder: (context, i) {
-              final task = tasks[i];
-              return ListTile(
-                leading: Icon(
-                  task.done ? Icons.check_circle : Icons.radio_button_unchecked,
-                ),
-                title: Text(task.title),
-                subtitle: Text(DateFormat('dd/MM/yyyy').format(task.dueDate)),
-              );
-            },
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : ListView.builder(
+        itemCount: _tasks.length,
+        itemBuilder: (context, i) {
+          final task = _tasks[i];
+          return ListTile(
+            leading: Icon(
+              task.done
+                  ? Icons.check_circle
+                  : Icons.radio_button_unchecked,
+            ),
+            title: Text(task.title),
+            subtitle: Text(DateFormat('dd/MM/yyyy').format(task.dueDate)),
+            onTap: () => _openDetail(i),
           );
         },
       ),
