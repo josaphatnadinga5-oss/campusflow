@@ -1,3 +1,4 @@
+import 'screens/echeances_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'theme.dart';
@@ -38,6 +39,13 @@ class TitleScreen extends StatelessWidget {
               DateFormat('dd/MM/yyyy').format(DateTime.now()),
               style: text.bodyLarge,
             ),
+        const SizedBox(height: 24),
+        FilledButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const EcheancesScreen()),
+          ),
+          child: const Text('Commencer'),
+        ),
           ],
         ),
       ),
