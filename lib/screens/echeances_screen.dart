@@ -1,3 +1,4 @@
+import 'form_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/course.dart';
@@ -47,6 +48,19 @@ class _EcheancesScreenState extends State<EcheancesScreen> {
         ),
       ),
     );
+    Future<void> _addTask() async {
+      final task = await Navigator.of(context).push<Task>(
+        MaterialPageRoute(
+          builder: (_) => FormScreen(courseNames: _courseNames),
+        ),
+      );
+      if (task != null && mounted) {
+        setState(() => _tasks.add(task));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Échéance ajoutée')),
+        );
+      }
+    }
     if (updated != null && mounted) {
       setState(() => _tasks[i] = updated);
     }
@@ -75,7 +89,7 @@ class _EcheancesScreenState extends State<EcheancesScreen> {
         },
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {}, // le formulaire viendra à l'étape 3
+        onPressed: _addTask,
         child: const Icon(Icons.add),
       ),
       bottomNavigationBar: NavigationBar(
