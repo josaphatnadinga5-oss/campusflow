@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'theme.dart';
 
 void main() => runApp(const CampusFlowApp());
 
 class CampusFlowApp extends StatelessWidget {
   const CampusFlowApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -26,9 +28,16 @@ class TitleScreen extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            Image.asset('assets/logo.jpg', height: 120),
+            const SizedBox(height: 16),
             Text('CampusFlow', style: text.headlineLarge),
             const SizedBox(height: 8),
             Text('Gérez vos échéances', style: text.bodyLarge),
+            const SizedBox(height: 8),
+            Text(
+              DateFormat('dd/MM/yyyy').format(DateTime.now()),
+              style: text.bodyLarge,
+            ),
           ],
         ),
       ),
