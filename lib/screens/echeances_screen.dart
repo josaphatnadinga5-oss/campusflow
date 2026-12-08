@@ -20,7 +20,7 @@ class _EcheancesScreenState extends State<EcheancesScreen> {
   List<Task> _tasks = [];
   Map<String, String> _courseNames = {};
   bool _loading = true;
-  int _index = 0;
+
 
   @override
   void initState() {
@@ -138,13 +138,7 @@ class _EcheancesScreenState extends State<EcheancesScreen> {
       ),
 
       // Barre de navigation inférieure
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) {
-          setState(() {
-            _index = i;
-          });
-        },
+
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.event),
